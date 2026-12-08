@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>منصة ديفا ⚽</title>
+<style>html,body{margin:0;height:100%;background:#0a0e27;color:#e8c96a;font:18px sans-serif;overflow:hidden}#m{padding:30vh 20px 0;text-align:center;line-height:1.8}#f{position:fixed;top:0;left:0;width:100%;height:100%;border:0;display:none;background:#0a0e27}
+#tm{position:fixed;left:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font:12px sans-serif;padding:4px 10px;border-radius:12px;z-index:9;transition:opacity .6s;pointer-events:none}
+#up{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;background:#e8c96a;color:#0a0e27;font:700 15px sans-serif;padding:10px 18px;border-radius:22px;z-index:10;cursor:pointer;display:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}</style></head>
+<body><div id="m">⚽ جاري التحميل…</div>
+<iframe id="f" allow="autoplay; clipboard-write; fullscreen"></iframe>
+<div id="tm" style="display:none"></div><div id="up">✨ فيه تحديث للموقع — اضغطي هنا للتحديث</div>
+<script>
+(function(){
+var t0=Date.now(),m=document.getElementById('m'),f=document.getElementById('f'),tm=document.getElementById('tm'),up=document.getElementById('up'),from='';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
+var EXEC='https://script.google.com/macros/s/AKfycbxTz80iQI1PPBi-85ekHKL9m14G8HxMPbVMvgeZ6WPIc03zHpK0QtYfDybYGrB-v2iD/exec';
+window.__CC=(new URLSearchParams(location.search).get('c')||'').toUpperCase();
+function post(b,ok,bad){fetch(EXEC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:b}).then(function(r){return r.text()}).then(ok).catch(bad)}
+function fail(t){m.style.display='';f.style.display='none';m.style.color='#fff';m.textContent=t}
+var INJ='<script>try{window.google=window.parent.google;if(!window.google.script.run)throw 0}catch(e){var q={},n=0;window.addEventListener("message",function(e){var d=e.data;if(d&&d.__gasr&&q[d.__gasr]){var c=q[d.__gasr];delete q[d.__gasr];d.ok?c[0](d.r):c[1]({message:d.r})}});window.google={script:{run:{withSuccessHandler:function(s){var o={withFailureHandler:function(f){o.f=f;return o},api:function(b){var id=++n;q[id]=[s,o.f||function(){}];parent.postMessage({__gas:1,id:id,b:b},"*")}};return o}}}}}<\/script>';
+function show(h,src){
+ var cc=String(window.__CC||'');var inj=INJ+(/^[A-Z0-9]{4,10}$/.test(cc)?'<script>window.__CC="'+cc+'"<\/script>':'');
+ var k=h.indexOf('<head>');h=k<0?inj+h:h.slice(0,k+6)+inj+h.slice(k+6);
+ var t=h.match(/<title>([^<]*)<\/title>/);if(t)document.title=t[1];
+ from=src;
+ f.onload=function(){m.style.display='none';f.style.display='block';
+  tm.textContent='⏱ '+((Date.now()-t0)/1000).toFixed(1)+' ث · '+(from==='dev'?'من الجهاز':'من الإنترنت');tm.style.display='';
+  setTimeout(function(){tm.style.opacity=0},6000);setTimeout(function(){tm.style.display='none'},7000)};
+ f.srcdoc=h}
+window.addEventListener('message',function(e){var d=e.data;if(e.source!==f.contentWindow||!d||d.__gas!==1)return;
+ post(d.b,function(r){f.contentWindow.postMessage({__gasr:d.id,ok:1,r:r},'*')},function(er){f.contentWindow.postMessage({__gasr:d.id,ok:0,r:String(er&&er.message||er)},'*')})});
+function call(b,ok,bad,n){
+ post(JSON.stringify(b),function(r){var o;try{o=JSON.parse(r)}catch(e){return bad(new Error('ردّ غير صالح'))}ok(o)},function(e){if((n||0)<2)return setTimeout(function(){call(b,ok,bad,(n||0)+1)},1500);bad(e)})}
+var cached=ls('dv-page'),cv=ls('dv-ver'),fresh=null,freshV=null;
+function fetchPage(done){call({a:'asset',k:'page'},function(o){
+  if(!o||!o.ok)return done(null,'تعذّر تحميل الصفحة ('+(o&&o.err)+'). تأكدي أن diva-page.html مرفوع في Drive.');done(o.v)},function(e){done(null,'تعذّر الاتصال: '+((e&&e.message)||e))})}
+if(cached){
+ show(cached,'dev');
+ call({a:'pagever'},function(o){
+  if(!o||!o.ok||o.v===cv)return;
+  fetchPage(function(h){if(!h)return;fresh=h;freshV=o.v;ls('dv-page',h);ls('dv-ver',o.v);
+   up.style.display='block';up.onclick=function(){up.style.display='none';m.style.display='';m.style.color='#e8c96a';m.textContent='⚽ جاري التحديث…';f.style.display='none';t0=Date.now();show(fresh,'net')}})
+ },function(){});
+}else{
+ var ver=null,html=null,err=null,pend=2;
+ function fin(){if(--pend)return;if(html===null)return fail(err||'تعذّر التحميل');ls('dv-page',html);if(ver)ls('dv-ver',ver);show(html,'net')}
+ call({a:'pagever'},function(o){ver=o&&o.ok?o.v:null;fin()},function(){fin()});
+ fetchPage(function(h,e){html=h;err=e;fin()});
+}
+})();
+</script></body></html>
